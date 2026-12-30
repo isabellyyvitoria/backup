@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificador de Backup — conferir cópias com SHA-256</title>
+<meta name="description" content="Confira se a cópia de backup está igual ao original, arquivo por arquivo, usando hash SHA-256 calculado no próprio navegador.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="topo">
+    <div>
+      <h1>Verificador de Backup</h1>
+      <p class="subtitulo">Confira se a cópia ficou igual ao original, arquivo por arquivo.</p>
+    </div>
+    <button type="button" id="botao-tema" class="botao-secundario">Tema escuro</button>
+  </div>
+  <p class="aviso">Os arquivos são lidos só no seu aparelho, para calcular o hash SHA-256. Nada é enviado para a internet e nada fica salvo aqui.</p>
+</header>
+
+<main>
+  <section aria-labelledby="titulo-comparar">
+    <h2 id="titulo-comparar">1. Comparar original e cópia</h2>
+    <p>Selecione os arquivos originais de um lado e os arquivos da cópia do outro. Pode selecionar vários de uma vez ou uma pasta inteira. A conferência casa os arquivos pelo nome e compara o conteúdo pelo hash, não só pelo tamanho.</p>
+
+    <div class="dois-lados">
+      <div class="caixa" id="caixa-original">
+        <h3>Arquivos originais</h3>
+        <p class="estado" id="estado-original">Nenhum arquivo selecionado.</p>
+        <div class="acoes">
+          <label class="botao" for="input-original">Selecionar arquivos</label>
+          <input type="file" id="input-original" multiple hidden>
+          <label class="botao-secundario rotulo-botao" for="input-original-pasta">Selecionar pasta</label>
+          <input type="file" id="input-original-pasta" webkitdirectory hidden>
+        </div>
+        <p class="dica">Também pode arrastar os arquivos para cá.</p>
+      </div>
+
+      <div class="caixa" id="caixa-copia">
+        <h3>Arquivos da cópia</h3>
+        <p class="estado" id="estado-copia">Nenhum arquivo selecionado.</p>
+        <div class="acoes">
+          <label class="botao" for="input-copia">Selecionar arquivos</label>
+          <input type="file" id="input-copia" multiple hidden>
+          <label class="botao-secundario rotulo-botao" for="input-copia-pasta">Selecionar pasta</label>
+          <input type="file" id="input-copia-pasta" webkitdirectory hidden>
+        </div>
+        <p class="dica">Também pode arrastar os arquivos para cá.</p>
+      </div>
+    </div>
+
+    <div class="acoes">
+      <button type="button" id="botao-conferir" disabled>Conferir cópias</button>
+      <button type="button" id="botao-limpar" class="botao-secundario">Limpar seleção</button>
+    </div>
+    <p class="progresso" id="progresso" role="status" aria-live="polite"></p>
+
+    <div id="resultado" hidden>
+      <h3>Resultado da conferência</h3>
+      <p id="resumo" class="resumo"></p>
+      <div class="acoes">
+        <label for="filtro">Mostrar:
+          <select id="filtro">
+            <option value="todos">todos os arquivos</option>
+            <option value="problemas">só os problemas</option>
+            <option value="iguais">só os iguais</option>
+          </select>
+        </label>
+        <button type="button" id="botao-relatorio-md" class="botao-secundario">Baixar relatório (.md)</button>
+        <button type="button" id="botao-relatorio-csv" class="botao-secundario">Baixar planilha (.csv)</button>
+      </div>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Arquivo</th>
+              <th scope="col">Original</th>
+              <th scope="col">Cópia</th>
+              <th scope="col">Resultado</th>
+              <th scope="col">Hash SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <p class="dica" id="tabela-vazia" hidden>Nenhum arquivo nesse filtro.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <section aria-labelledby="titulo-manifesto">
+    <h2 id="titulo-manifesto">2. Guardar e conferir um manifesto</h2>
+    <p>Um manifesto é uma lista com o nome e o hash de cada arquivo. Você gera hoje, guarda junto do backup e, daqui a meses, confere se os arquivos continuam iguais — sem precisar do original do lado.</p>
+
+    <h3>Gerar manifesto dos originais</h3>
+    <p>Usa os arquivos originais selecionados na etapa 1.</p>
+    <div class="acoes">
+      <button type="button" id="botao-manifesto-txt" class="botao-secundario">Baixar manifesto (.txt)</button>
+      <button type="button" id="botao-manifesto-json" class="botao-secundario">Baixar manifesto (.json)</button>
+    </div>
+    <p class="progresso" id="progresso-manifesto" role="status" aria-live="polite"></p>
+
+    <h3>Conferir arquivos com um manifesto</h3>
+    <div class="acoes">
+      <label class="botao-secundario rotulo-botao" for="input-manifesto">Selecionar manifesto</label>
+      <input type="file" id="input-manifesto" accept=".txt,.json,.sha256,text/plain,application/json" hidden>
+      <span class="estado" id="estado-manifesto">Nenhum manifesto carregado.</span>
+    </div>
+    <label for="texto-manifesto">Ou cole o conteúdo do manifesto aqui:</label>
+    <textarea id="texto-manifesto" rows="5" spellcheck="false" placeholder="a1b2c3...  documento.pdf"></textarea>
+    <div class="acoes">
+      <label class="botao-secundario rotulo-botao" for="input-conferir-manifesto">Selecionar arquivos para conferir</label>
+      <input type="file" id="input-conferir-manifesto" multiple hidden>
+      <span class="estado" id="estado-conferir-manifesto">Nenhum arquivo selecionado.</span>
+    </div>
+    <div class="acoes">
+      <button type="button" id="botao-conferir-manifesto">Conferir com o manifesto</button>
+    </div>
+    <p class="progresso" id="progresso-conferir-manifesto" role="status" aria-live="polite"></p>
+    <div id="resultado-manifesto" hidden>
+      <p id="resumo-manifesto" class="resumo"></p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Arquivo</th>
+              <th scope="col">Tamanho</th>
+              <th scope="col">Resultado</th>
+              <th scope="col">Hash SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela-manifesto"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <section aria-labelledby="titulo-avulso">
+    <h2 id="titulo-avulso">3. Conferir um arquivo só</h2>
+    <p>Para quando você baixou um arquivo e quer confirmar o hash que o site ou a pessoa informou.</p>
+    <div class="acoes">
+      <label class="botao-secundario rotulo-botao" for="input-avulso">Selecionar arquivo</label>
+      <input type="file" id="input-avulso" hidden>
+      <span class="estado" id="estado-avulso">Nenhum arquivo selecionado.</span>
+    </div>
+    <p id="hash-avulso" class="hash" hidden></p>
+    <div class="acoes">
+      <button type="button" id="botao-copiar-hash" class="botao-secundario" hidden>Copiar hash</button>
+    </div>
+    <label for="hash-esperado">Hash esperado (cole aqui para comparar):</label>
+    <input type="text" id="hash-esperado" spellcheck="false" autocomplete="off" placeholder="64 caracteres, letras de a a f e números">
+    <p class="progresso" id="resultado-avulso" role="status" aria-live="polite"></p>
+  </section>
+
+  <hr>
+
+  <section aria-labelledby="titulo-como">
+    <h2 id="titulo-como">Como a conferência funciona</h2>
+    <ul>
+      <li><strong>Hash SHA-256</strong> é uma impressão digital do conteúdo. Se mudar um único byte do arquivo, o hash muda inteiro.</li>
+      <li><strong>Igual</strong> quer dizer conteúdo idêntico, mesmo que a data do arquivo seja outra.</li>
+      <li><strong>Diferente</strong> quer dizer que a cópia existe, mas o conteúdo não é o mesmo. Pode ser edição, cópia incompleta ou arquivo corrompido — a ferramenta mostra o fato, quem decide o motivo é você.</li>
+      <li>Arquivo muito grande é lido inteiro na memória do navegador para calcular o hash. Em aparelho com pouca memória, confira os arquivos grandes um por vez.</li>
+      <li>O manifesto em .txt segue o mesmo formato do comando <code>sha256sum</code> do Linux, então dá para conferir fora daqui também.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Isabelly Santos</strong> · Técnica em Redes de Computadores e fundadora do TIABC Vagas</p>
+  <nav aria-label="Perfis da desenvolvedora">
+    <a href="https://www.linkedin.com/in/isabellysvantos" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/isabellyyvitoria" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

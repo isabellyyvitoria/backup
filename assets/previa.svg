@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+  <rect width="1200" height="420" fill="#ffffff"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#33526b"/>
+  <text x="64" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="650" fill="#232323">Verificador de Backup</text>
+  <text x="64" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#5c5c58">A cópia ficou igual ao original? Confira arquivo por arquivo, pelo hash.</text>
+  <g font-family="Consolas, monospace" font-size="23">
+    <text x="64" y="232" fill="#232323">documento.pdf</text>
+    <text x="470" y="232" fill="#1e6b34">Igual</text>
+    <text x="64" y="278" fill="#232323">foto.jpg</text>
+    <text x="470" y="278" fill="#a4261f">Diferente — mesmo tamanho, conteúdo diferente</text>
+    <text x="64" y="324" fill="#232323">planilha.xlsx</text>
+    <text x="470" y="324" fill="#8a5a00">Falta na cópia</text>
+  </g>
+  <text x="64" y="386" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#5c5c58">SHA-256 calculado no navegador · nenhum arquivo sai do aparelho</text>
+</svg>
