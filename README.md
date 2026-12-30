@@ -1,87 +1,86 @@
-<div align="center">
-
 # Verificador de Backup
-
-**Você fez a cópia. Mas ela ficou igual ao original?**
 
 ![Verificador de Backup](assets/previa.svg)
 
-</div>
+**Verificação de integridade de arquivos por SHA-256**
 
 ## Demonstração
 
 ▶ [Acessar o Verificador de Backup](https://isabellyyvitoria.github.io/backup/)
 
-Copiar os arquivos para um pendrive, um HD externo ou outra pasta é só metade do backup. A outra metade é conferir se a cópia chegou inteira. Tamanho parecido e nome igual não garantem nada: um arquivo pode ter sido editado, copiado pela metade ou corrompido no caminho, e a gente só descobre quando precisa dele.
+## Contexto
 
-O **Verificador de Backup** confere isso de verdade. Ele calcula o hash SHA-256 de cada arquivo original e de cada arquivo da cópia, casa os pares pelo nome e mostra, um por um, o que está igual, o que está diferente, o que faltou e o que sobrou. Tudo é calculado no próprio navegador: nenhum arquivo sai do aparelho.
+A realização de cópias de segurança não garante, por si só, que os arquivos foram copiados corretamente. Diferenças de conteúdo, arquivos ausentes e alterações podem comprometer a confiabilidade de um backup.
 
-## Para quem serve
+## Objetivo
 
-Para quem guarda documento, foto ou trabalho em cópia de segurança e quer ter certeza de que a cópia presta. Também serve para conferir um arquivo baixado contra o hash que o site informou.
+Desenvolver uma aplicação capaz de comparar arquivos originais e suas cópias, identificando divergências por meio de hashes SHA-256.
 
-## Como funciona
+## Solução desenvolvida
 
-1. Selecione os arquivos originais de um lado e os arquivos da cópia do outro. Pode ser vários de uma vez, uma pasta inteira ou arrastar e soltar.
-2. Clique em **Conferir cópias** e acompanhe a leitura arquivo por arquivo.
-3. Veja o resumo e a tabela com o resultado de cada arquivo. Dá para filtrar só os problemas.
-4. Baixe o relatório em Markdown ou a planilha em CSV, se quiser guardar o registro da conferência.
+O Verificador de Backup calcula o hash de cada arquivo, compara os resultados e apresenta individualmente a situação dos arquivos analisados.
 
-## Manifesto: conferir depois, sem o original do lado
+## Funcionalidades
 
-Além da comparação direta, a ferramenta gera um **manifesto**: uma lista com o nome e o hash de cada arquivo, em `.txt` no mesmo formato do comando `sha256sum` do Linux, ou em `.json` com o tamanho junto. Você guarda o manifesto junto do backup e, meses depois, seleciona os arquivos e o manifesto para saber se continuam intactos — mesmo sem ter mais o original para comparar.
+- Seleção de arquivos originais e cópias.
+- Comparação por SHA-256.
+- Identificação de arquivos idênticos.
+- Identificação de arquivos com conteúdo diferente.
+- Detecção de arquivos ausentes ou excedentes.
+- Geração de manifestos em TXT e JSON.
+- Verificação posterior utilizando manifestos.
+- Comparação individual de hashes.
+- Relatórios em Markdown e CSV.
+- Filtros para visualizar divergências.
 
-Também há uma conferência avulsa: selecione um arquivo só, veja o hash dele e cole o hash esperado para comparar na hora.
+## Decisões técnicas
 
-## O que a ferramenta mostra — e o que ela não inventa
-
-- **Igual** significa conteúdo idêntico, byte a byte, mesmo que a data do arquivo seja outra.
-- **Diferente** significa que a cópia existe, mas o conteúdo mudou. A ferramenta separa "mesmo tamanho, conteúdo diferente" de "tamanho e conteúdo diferentes", mas não afirma o motivo: pode ser edição, cópia incompleta ou corrupção, e quem conhece os arquivos é você.
-- **Falta na cópia** e **sobra na cópia** aparecem separados, porque são problemas diferentes.
-- Arquivo que não pôde ser lido aparece como erro de leitura, nunca como igual.
-
-## Limitações honestas
-
-- O casamento entre original e cópia é pelo nome (com caminho, quando a pasta é selecionada). Se você renomeou os arquivos na cópia, eles aparecem como faltando e sobrando.
-- Cada arquivo é lido inteiro na memória do navegador para calcular o hash. Em aparelho com pouca memória, arquivos muito grandes devem ser conferidos um por vez.
-- O cálculo de hash usa a Web Crypto API, que os navegadores liberam em página https ou localhost.
-- A ferramenta confere conteúdo, não faz a cópia nem restaura arquivo danificado. Ela aponta o problema; a correção é recopiar a partir de uma fonte boa.
+O cálculo utiliza a Web Crypto API, por meio de `crypto.subtle.digest`, enquanto a leitura dos arquivos é realizada pela File API. O processamento ocorre no próprio navegador, sem envio dos arquivos para um servidor.
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puros, sem framework e sem servidor. O hash é calculado com a Web Crypto API (`crypto.subtle.digest`) e os arquivos são lidos com a File API. Nenhum dado é enviado ou salvo: fechar a página apaga tudo.
-
-## Estrutura
-
-| Arquivo | O que faz |
-|---|---|
-| `index.html` | Estrutura e conteúdo da interface |
-| `style.css` | Visual simples de ferramenta de trabalho, temas e adaptação ao celular |
-| `script.js` | Núcleo de comparação/manifesto e comportamento da interface |
-| `tests/backup.test.mjs` | Testes automatizados do núcleo |
-| `assets/previa.svg` | Faixa de apresentação do projeto |
-| `README.md` | Documentação do projeto |
+- HTML
+- CSS
+- JavaScript
+- Web Crypto API
+- File API
+- Node.js para testes automatizados
 
 ## Testes
 
-Os testes automatizados foram executados com sucesso: **39 verificações aprovadas**, cobrindo vetores SHA-256 conhecidos, validação de hash, casamento por nome com caixa e caminho diferentes, detecção de conteúdo trocado com o mesmo tamanho, arquivo faltando e sobrando, nomes repetidos, manifesto em texto e JSON com ida e volta, conferência contra manifesto, relatórios em CSV e Markdown e comparação de hash avulso.
+39 verificações automatizadas aprovadas, incluindo vetores SHA-256, comparação de arquivos, manifestos e geração de relatórios.
 
 ```bash
 node tests/backup.test.mjs
 ```
 
-## Minha participação
+## Limitações
 
-O projeto faz parte de uma coleção independente de aplicações úteis ligadas a Redes de Computadores e infraestrutura. A ideia veio de uma pergunta simples de suporte: backup que nunca foi conferido é só uma esperança. A decisão central foi a ferramenta ser honesta sobre o que sabe — ela prova igualdade de conteúdo pelo hash, aponta diferença sem inventar causa e deixa claro onde estão os limites dela.
+A ferramenta verifica a integridade dos arquivos, mas não realiza cópias, restaura arquivos danificados ou identifica a causa de uma divergência. Arquivos muito grandes podem exigir mais memória do navegador.
+
+## Resultado
+
+Uma aplicação voltada à verificação de integridade de dados, demonstrando a utilização de funções de hash e recursos do navegador em processos relacionados à segurança e à confiabilidade de backups.
+
+## Repositório
+
+[https://github.com/isabellyyvitoria/backup](https://github.com/isabellyyvitoria/backup)
+
+## Estrutura
+
+```text
+backup/
+├── index.html
+├── style.css
+├── script.js
+├── assets/
+│   └── previa.svg
+└── tests/
+    └── backup.test.mjs
+```
 
 ## Desenvolvedora
 
-**Isabelly Santos**
-
-Técnica em Redes de Computadores e fundadora do TIABC Vagas, com interesse em infraestrutura, Segurança da Informação, Cloud Computing e Ciência de Dados.
+Isabelly Santos — técnica em Redes de Computadores e fundadora do TIABC Vagas.
 
 [LinkedIn](https://www.linkedin.com/in/isabellysvantos) · [GitHub](https://github.com/isabellyyvitoria)
-
----
-
-Projeto independente desenvolvido por Isabelly Santos.
